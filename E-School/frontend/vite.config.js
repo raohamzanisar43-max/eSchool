@@ -8,4 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    // The Django API (npm run api → backend/manage.py runserver) handles /api in development.
+    proxy: { '/api': 'http://localhost:8000' },
+  },
 })

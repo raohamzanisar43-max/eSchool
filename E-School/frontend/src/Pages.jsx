@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import './Pages.css'
+import { PricingPage, PolicyPage, AuthPage, CancelPage, RefundRequestPage, PrivacyRequestPage, IntegrationsPage } from './app/PublicPages.jsx'
 
 const productPages = {
-  '/products/basic': { title: 'Skoolify Basic', label: 'CLOUD SCHOOL MANAGEMENT', intro: 'A practical home for the everyday work of running a school.', points: ['Student and staff records', 'Admissions, classes, and timetables', 'Attendance, exams, and results', 'Fees, accounts, and reports'], action: 'Create a school account' },
+  '/products/basic': { title: 'Skoolify for schools', label: 'SCHOOL WORKSPACE', intro: 'A practical home for the student and school records your team works with every day.', points: ['Student, guardian, and staff records', 'Attendance entries by student and class', 'Results, grades, and fee status', 'Organization roles, files, and data exports'], action: 'Create a school account' },
   '/products/mobile-apps': { title: 'Skoolify mobile apps', label: 'LEARNING ON THE GO', intro: 'Keep students, families, and teachers connected from their phones.', points: ['Class updates and school announcements', 'Attendance and timetable access', 'Homework and learning resources', 'Parent and teacher communication'], action: 'Get mobile app updates' },
   '/products/desktop': { title: 'Skoolify Desktop', label: 'DESKTOP SCHOOL MANAGEMENT', intro: 'A focused desktop experience for your school’s administration team.', points: ['Work with core school records', 'Manage fees and accounts', 'Prepare exams and results', 'Keep daily office tasks organized'], action: 'Ask about desktop access' },
   '/products/integrations': { title: 'Connect your school tools', label: 'INTEGRATIONS', intro: 'Bring your school communication and workflows into one connected routine.', points: ['SMS notifications', 'WhatsApp communication workflows', 'Data import and export', 'Integration planning for your institution'], action: 'Discuss an integration' },
@@ -12,7 +13,7 @@ const productPages = {
 }
 
 const featureItems = [
-  ['Admissions', 'Keep applications, student details, and enrollment steps organized.'], ['Attendance', 'Record daily attendance and make student presence easy to review.'], ['Classes & subjects', 'Set up classes, subjects, chapters, and academic groups.'], ['Timetable', 'Plan class schedules, teacher assignments, and rooms.'], ['Exams & results', 'Prepare exams, record marks, and share student results.'], ['Fees & accounts', 'Manage fee categories, invoices, discounts, and financial records.'], ['Homework', 'Assign work and keep learning tasks visible to students.'], ['Staff management', 'Organize employee records, roles, and salary information.'], ['Parent communication', 'Share school updates and keep families connected.'], ['Reports & certificates', 'Prepare reports and school documents from organized records.'], ['Online classes', 'Support remote lessons and learning activities.'], ['School store', 'Track school supplies and point of sale activity.'],
+  ['Student records', 'Keep enrollment details and student information together.'], ['Guardian directory', 'Keep family contact details associated with students.'], ['Staff directory', 'Organize staff profiles and school team access.'], ['Attendance records', 'Record attendance by date, class, student, and status.'], ['Results & grades', 'Store exams, subjects, marks, and grades.'], ['Fee records', 'Track fee periods, amounts, and payment status.'], ['School communications', 'Keep announcements and school messages organized.'], ['Files & exports', 'Upload school files and export organization data.'], ['Roles & permissions', 'Give team members access based on their responsibilities.'],
 ]
 
 const articles = [
@@ -22,21 +23,21 @@ const articles = [
 ]
 
 const faqs = [
-  ['What is Skoolify?', 'Skoolify is a school management platform concept that brings student records, attendance, fees, exams, timetables, and communication into one place.'],
+  ['What is Skoolify?', 'Skoolify is a school workspace for managing student, guardian, and staff records, attendance, results, fee status, and school communications.'],
   ['Can I use Skoolify for a college or academy?', 'The pages and product concepts are designed for schools, colleges, academies, and other learning institutions.'],
   ['Does Skoolify have mobile access?', 'The mobile app page describes planned mobile workflows for students, families, and teachers. Contact the team to discuss availability.'],
-  ['How do I get started?', 'Create an account inquiry with your name, email, and institution. A Skoolify administrator can follow up when an account service is connected.'],
+  ['How do I get started?', 'Create an account, set up your organization, and invite your school team. You can review available products and pricing before placing an order.'],
 ]
 
 function PageHeader() {
-  return <header className="local-header"><a className="brand" href="/" aria-label="Skoolify home"><span className="brand-mark">S</span><span>Skoolify<span className="brand-dot">.</span></span></a><nav><a href="/products/basic">Products</a><a href="/features">Features</a><a href="/about">About</a><a href="/help">Help</a><a className="local-login" href="/login">Log in</a><a className="local-button" href="/signup">Get started <span>→</span></a></nav></header>
+  return <header className="local-header"><a className="brand" href="/" aria-label="Skoolify home"><span className="brand-mark">S</span><span>Skoolify<span className="brand-dot">.</span></span></a><nav><a href="/products/basic">Products</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/help">Help</a><a className="local-login" href="/login">Log in</a><a className="local-button" href="/signup">Get started <span>→</span></a></nav></header>
 }
 
 function PageFooter() {
-  return <footer className="local-footer"><div><a className="brand" href="/"><span className="brand-mark">S</span><span>Skoolify<span className="brand-dot">.</span></span></a><p>Make school life simpler.</p></div><section><b>Platform</b><a href="/products/basic">Skoolify Basic</a><a href="/products/lms">Learning</a><a href="/features">Features</a><a href="/pricing">Plans</a></section><section><b>Company</b><a href="/about">About</a><a href="/blog">Blog</a><a href="/contact">Contact</a></section><section><b>Support</b><a href="/help">Help center</a><a href="/tutorials">Tutorials</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></section><small>© {new Date().getFullYear()} Skoolify</small></footer>
+  return <footer className="local-footer"><div><a className="brand" href="/"><span className="brand-mark">S</span><span>Skoolify<span className="brand-dot">.</span></span></a><p>Make school life simpler.</p></div><section><b>Platform</b><a href="/products/basic">Skoolify Basic</a><a href="/products/lms">Learning</a><a href="/features">Features</a><a href="/pricing">Plans</a></section><section><b>Company</b><a href="/about">About</a><a href="/blog">Blog</a><a href="/contact">Contact</a></section><section><b>Support</b><a href="/help">Help center</a><a href="/tutorials">Tutorials</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></section><section><b>Your account</b><a href="/refund-policy">Cancellation & refunds</a><a href="/cancel">Cancel a subscription</a><a href="/refund-request">Request a refund</a><a href="/privacy-request">Privacy request</a><a href="/integrations">Integrations</a></section><small>© {new Date().getFullYear()} Skoolify</small></footer>
 }
 
-function Layout({ children }) {
+export function Layout({ children }) {
   return <div className="local-page"><PageHeader/><main>{children}</main><PageFooter/></div>
 }
 
@@ -93,15 +94,6 @@ function AboutPage() {
   return <Layout><section className="local-hero about-hero"><span className="local-eyebrow">ABOUT SKOOLIFY</span><h1>More time for what matters at school.</h1><p>Skoolify brings the everyday work of school management into a clearer, more connected workspace.</p><a className="local-button" href="/features">Explore the platform <span>→</span></a></section><section className="local-content about-content"><div><span className="local-eyebrow">OUR APPROACH</span><h2>Good tools should make school feel more manageable.</h2></div><p>We believe school software should be straightforward for the people who use it every day. Skoolify is organized around the essential work of school communities: caring for student records, supporting teachers, keeping families informed, and helping administrators see what needs attention.</p></section></Layout>
 }
 
-function PricingPage() {
-  return <Layout><section className="local-page-heading"><span className="local-eyebrow">PLANS</span><h1>Choose what fits your school.</h1><p>Start with the essentials and contact us when you need a tailored setup.</p></section><section className="local-content local-card-grid"><article className="local-card pricing-card"><span className="local-eyebrow">STARTER</span><h2>Skoolify Basic</h2><p>Core tools for organizing a school’s daily administration.</p><ul><li>Student and staff records</li><li>Attendance, classes, and timetables</li><li>Exams, fees, and reports</li></ul><a className="local-button" href="/signup">Request access →</a></article><article className="local-card pricing-card"><span className="local-eyebrow">TAILORED</span><h2>For your institution</h2><p>Discuss hosting, onboarding, and workflow needs with the Skoolify team.</p><ul><li>Implementation planning</li><li>Data migration discussion</li><li>Support options</li></ul><a className="local-button" href="/contact">Talk to us →</a></article></section></Layout>
-}
-
-function LegalPage({ path }) {
-  const privacy = path === '/privacy'
-  return <Layout><article className="article-page"><span className="local-eyebrow">SKOOLIFY · {privacy?'PRIVACY':'TERMS'}</span><h1>{privacy?'Privacy information':'Terms of use'}</h1><p className="article-lead">Last updated September 2026</p>{privacy?<><h2>Information on this demo site</h2><p>This Skoolify website is a front-end demonstration. The contact, login, and signup forms do not send or store submissions. Do not enter sensitive personal or student information.</p><h2>Cookies and analytics</h2><p>This project does not currently include analytics or advertising scripts. Your browser and hosting provider may process standard technical request data.</p><h2>Future account services</h2><p>If Skoolify adds live accounts or data collection, this page should be updated with the operator’s identity, purposes, retention periods, processors, and ways to exercise privacy rights before those services launch.</p></>:<><h2>Using this website</h2><p>This website is provided as a demonstration of Skoolify’s proposed school management pages. Product descriptions are informational and do not create a service agreement.</p><h2>Accounts and school data</h2><p>Login and signup are demonstration forms only; no accounts are created and no school data is stored by this project. Do not submit confidential, student, or payment information.</p><h2>Availability and changes</h2><p>Features shown here may change as the product is developed. A live service should publish complete terms before users create accounts or rely on it for school operations.</p></>}</article></Layout>
-}
-
 function HomeFallback() {
   return <Layout><section className="local-page-heading"><span className="local-eyebrow">SKOOLIFY</span><h1>We couldn’t find that page.</h1><p>Go back to the homepage or choose a section below.</p><a className="local-button" href="/">Go to homepage →</a></section></Layout>
 }
@@ -114,7 +106,14 @@ export default function LocalPage({ path }) {
   if (path === '/help' || path === '/tutorials') return <HelpPage path={path}/>
   if (path === '/about') return <AboutPage/>
   if (path === '/pricing') return <PricingPage/>
-  if (path === '/contact' || path === '/signup' || path === '/login') return <FormPage path={path}/>
-  if (path === '/privacy' || path === '/terms') return <LegalPage path={path}/>
+  if (path === '/contact') return <FormPage path={path}/>
+  if (path === '/signup' || path === '/login') return <AuthPage mode={path.slice(1)}/>
+  if (path === '/privacy' || path === '/terms') return <PolicyPage type={path.slice(1)}/>
+  if (path === '/refund-policy') return <PolicyPage type='refund'/>
+  if (path.startsWith('/policies/')) return <PolicyPage type={path.split('/')[2]}/>
+  if (path === '/cancel') return <CancelPage/>
+  if (path === '/refund-request') return <RefundRequestPage/>
+  if (path === '/privacy-request') return <PrivacyRequestPage/>
+  if (path === '/integrations') return <IntegrationsPage/>
   return <HomeFallback/>
 }
