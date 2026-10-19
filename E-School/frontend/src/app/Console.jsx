@@ -1,6 +1,18 @@
 import { useState } from 'react'
+import Overview from './ConsoleOverview.jsx'
 import { get, post, patch, del } from './api.js'
 import { Badge, Button, Form, Link, Loadable, Notice, Panel, Stat, Table, date, dateTime, label, money, navigate, useLoad, usePath } from './ui.jsx'
+
+const ICONS = {
+  '/console': 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', '/console/orgs': 'M4 21V7l6-3v17M10 21V10h10v11M7 10v.01M7 14v.01M14 14v.01M14 17v.01',
+  '/console/payments': 'M3 6h18v12H3zM3 10h18', '/console/cancellations': 'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9l6 6M15 9l-6 6',
+  '/console/refunds': 'M4 12a8 8 0 108-8H7M7 1L4 4l3 3', '/console/privacy': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  '/console/tickets': 'M4 7h16v4a2 2 0 000 4v4H4v-4a2 2 0 000-4z', '/console/policies': 'M6 3h9l4 4v14H6zM9 12h7M9 16h7',
+  '/console/retention': 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2', '/console/audit': 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  '/console/outbox': 'M3 6h18v12H3zM3 7l9 7 9-7', '/console/feedback': 'M4 4h16v12H9l-5 4z', '/console/settings': 'M4 6h16M4 12h16M4 18h16',
+  '/console/staff': 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M17 11a3 3 0 100-6M21 20c0-3-2-5-4-5.5',
+}
+const Icon = ({ d }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 
 const NAV = [
   ['/console', 'Overview', 'console.view'], ['/console/orgs', 'Organizations', 'orgs.view'], ['/console/payments', 'Payments', 'payments.manage'],
@@ -23,12 +35,13 @@ export default function ConsoleApp() {
     <aside className="app-side">
       <a className="brand" href="/console"><span className="brand-mark">N</span><span>Novu Labs<span className="brand-dot">.</span></span></a>
       <p className="app-org-name">Staff console<small>{label(me.data.user.staff_role)}</small></p>
-      <nav>{NAV.filter(([, , p]) => can(p)).map(([to, text]) => <Link key={to} to={to} className={path === to || (to !== '/console' && path.startsWith(to)) ? 'is-active' : ''}>{text}</Link>)}</nav>
+      <nav>{NAV.filter(([, , p]) => can(p)).map(([to, text]) => <Link key={to} to={to} className={path === to || (to !== '/console' && path.startsWith(to)) ? 'is-active' : ''}><Icon d={ICONS[to]} />{text}</Link>)}</nav>
+      <div className="cv-status"><i />System status<small>All services operational</small></div>
       <div className="app-side-foot"><span>{me.data.user.email}</span><button className="app-link" onClick={async () => { await post('/api/auth/logout'); window.location.href = '/login' }}>Sign out</button></div>
     </aside>
     <main className="app-main">{(() => {
       switch (section) {
-        case undefined: case '': return <Overview can={can} />
+        case undefined: case '': return <Overview can={can} user={me.data.user} />
         case 'orgs': return id ? <OrgDetail id={id} can={can} /> : <Orgs />
         case 'payments': return <Payments />
         case 'cancellations': return <Cancellations />
@@ -50,25 +63,6 @@ export default function ConsoleApp() {
 
 const Title = ({ children, intro }) => <header className="app-title"><div><h1>{children}</h1>{intro && <p>{intro}</p>}</div></header>
 const overdue = iso => iso && iso < new Date().toISOString()
-
-function Overview({ can }) {
-  const state = useLoad(() => get('/api/console/overview'))
-  const [jobResult, setJobResult] = useState(null)
-  return <><Title intro="Operational queues and service targets.">Overview</Title>
-    <Loadable state={state}>{d => <>
-      {d.payment_mode === 'sandbox_local' && <Notice tone="warn">Payments are in local sandbox mode. Configure Safepay credentials before accepting real payments.</Notice>}
-      <div className="app-stats">
-        <Stat label="Open refund cases" value={d.refunds_open} /><Stat label="Refund responses overdue" value={d.refunds_response_overdue} tone={d.refunds_response_overdue ? 'bad' : ''} />
-        <Stat label="Refund initiations overdue" value={d.refunds_initiation_overdue} tone={d.refunds_initiation_overdue ? 'bad' : ''} /><Stat label="Cancellations to process" value={d.cancellations_pending} tone={d.cancellations_pending ? 'warn' : ''} />
-        <Stat label="Bank transfers to reconcile" value={d.payments_to_reconcile} tone={d.payments_to_reconcile ? 'warn' : ''} /><Stat label="Open privacy requests" value={d.privacy_open} />
-        <Stat label="Open tickets" value={d.tickets_open} /><Stat label="Open security incidents" value={d.security_open} tone={d.security_open ? 'bad' : ''} />
-        <Stat label="Restricted organizations" value={d.orgs_restricted} /><Stat label="Active subscriptions" value={d.active_subscriptions} />
-        <Stat label="Unconfirmed retention schedules" value={d.unconfirmed_retention} />
-      </div>
-      {can('jobs.run') && <Panel title="Scheduled jobs" actions={<><Button variant="secondary" onClick={async () => setJobResult(await post('/api/console/jobs/renewals'))}>Run renewals now</Button><Button variant="secondary" onClick={async () => setJobResult(await post('/api/console/jobs/retention'))}>Run retention now</Button></>}>
-        <p className="ui-muted">Both jobs also run hourly on the server.</p>{jobResult && <pre className="app-pre">{JSON.stringify(jobResult, null, 2)}</pre>}</Panel>}
-    </>}</Loadable></>
-}
 
 function Orgs() {
   const [q, setQ] = useState('')
