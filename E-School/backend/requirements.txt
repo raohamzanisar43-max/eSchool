@@ -1,4 +1,0 @@
-Django>=5.2,<7
-redis>=5.0
-# Optional, for PostgreSQL (set DB_ENGINE=postgres):
-# psycopg[binary]>=3.2

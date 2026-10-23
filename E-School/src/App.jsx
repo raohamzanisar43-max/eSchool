@@ -5,6 +5,7 @@ import LocalPage from './Pages.jsx'
 import './Typography.css'
 import Navbar, { Brand } from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import dashboardImg from './assets/dashboard.png'
 
 const features = [
   ['✎', 'AI Smart Exams', 'Generate Bloom’s Taxonomy-calibrated question papers, MCQs, theory rubrics, and automated grading keys.'],
@@ -30,111 +31,38 @@ const highlights = [
 ]
 
 
-function Dashboard() {
+
+
+function PageDivider({ label, icon = '✦' }) {
   return (
-    <div className="dashboard-wrap" aria-label="Preview of NovuLabs EduCore school management dashboard">
-      <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-      <div className="float-card float-card-top">
-        <span className="float-icon purple">✓</span>
-        <div><b>Face Attendance Verified</b><small>Grade 9-A • just now</small></div>
-      </div>
-      <div className="float-card float-card-bottom">
-        <span className="avatar-stack"><i>A</i><i>T</i><i>P</i></span>
-        <div><b>Digital Diary Synced</b><small>Parents & teachers connected via WhatsApp</small></div>
-      </div>
-      <div className="dashboard">
-        <aside className="dash-side">
-          <div className="mini-logo"><img src="/logo.png" alt="EduCore logo" /></div>
-          <div className="side-active">▦</div>
-          <i>✎</i><i>◷</i><i>♧</i><i>⌁</i><i>⚙</i>
-        </aside>
-        <div className="dash-main">
-          <div className="dash-top">
-            <span>Good morning, <b>Principal Sarah</b> <span className="wave">✦</span></span>
-            <span className="dash-date">⌕　 ◉　 <i>ACTIVE CAMPUS</i></span>
-          </div>
-          <div className="dash-heading">
-            <div>
-              <small>ACADEMIC YEAR 2026–2027</small>
-              <h3>Campus Command Center</h3>
-            </div>
-            <button>＋ &nbsp;Generate AI Exam</button>
-          </div>
-          <div className="stat-row">
-            <div className="stat-card">
-              <span className="stat-icon peach">♧</span>
-              <small>Total enrolled</small>
-              <b>1,284</b>
-              <em>↗ 100% active students</em>
-            </div>
-            <div className="stat-card">
-              <span className="stat-icon lilac">▣</span>
-              <small>Present today</small>
-              <b>1,248</b>
-              <em>↗ 97.2% face attendance</em>
-            </div>
-            <div className="stat-card">
-              <span className="stat-icon mint">▤</span>
-              <small>LMS Courses</small>
-              <b>48 Classes</b>
-              <em>↗ 84% syllabus on track</em>
-            </div>
-          </div>
-          <div className="dash-lower">
-            <div className="chart-card">
-              <div className="chart-title">
-                <b>Weekly Student Attendance & Engagement</b>
-                <small>All Sections⌄</small>
-              </div>
-              <div className="chart">
-                <div className="chart-labels">
-                  <span>100%</span>
-                  <span>75%</span>
-                  <span>50%</span>
-                  <span>25%</span>
-                </div>
-                <svg viewBox="0 0 440 130" preserveAspectRatio="none" aria-label="Attendance chart">
-                  <defs>
-                    <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0" stopColor="#0B63B6" stopOpacity=".23"/>
-                      <stop offset="1" stopColor="#0B63B6" stopOpacity="0"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 86 C32 76 37 67 70 72 S110 82 142 54 S185 60 212 42 S250 51 281 36 S316 47 348 29 S393 36 440 12 L440 130 L0 130Z" fill="url(#fill)"/>
-                  <path d="M0 86 C32 76 37 67 70 72 S110 82 142 54 S185 60 212 42 S250 51 281 36 S316 47 348 29 S393 36 440 12" fill="none" stroke="#0B63B6" strokeWidth="3" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <div className="chart-days">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-              </div>
-            </div>
-            <div className="events-card">
-              <div className="chart-title">
-                <b>Today’s Active Sessions</b>
-                <small>View timetable &nbsp;→</small>
-              </div>
-              <div className="event">
-                <i className="event-line violet"/>
-                <div><b>Grade 10-A Physics</b><small>AI Exam Revision • Room 204</small></div>
-                <time>09:00</time>
-              </div>
-              <div className="event">
-                <i className="event-line coral"/>
-                <div><b>Islamic Studies & Hifz</b><small>Surah Al-Mulk • Tarbiyah Hall</small></div>
-                <time>10:30</time>
-              </div>
-              <div className="event">
-                <i className="event-line blue"/>
-                <div><b>STEAM Robotics & Code</b><small>Python Automation • Lab 02</small></div>
-                <time>11:45</time>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="page-divider" role="separator" aria-label={label}>
+      <span><i>{icon}</i>{label}</span>
     </div>
   )
 }
+
+function Dashboard() {
+  return (
+    <div
+      className="dashboard-wrap"
+      aria-label="NovuLabs EduCore school management dashboard preview"
+    >
+      <img
+        src={dashboardImg}
+        alt="NovuLabs EduCore School Management Dashboard"
+        className="dashboard-preview-image"
+      />
+      <div className="dashboard-chip chip-ai"><span className="chip-icon">AI</span><span>AI<small>Exam Generation</small></span></div>
+      <div className="dashboard-chip chip-face"><span className="chip-icon">◉</span><span>Facial<small>Attendance</small></span></div>
+      <div className="dashboard-chip chip-verified"><span className="chip-icon">✓</span><span>Face Attendance Verified<small>Grade 9-A • Just now</small></span></div>
+      <div className="dashboard-chip chip-diary"><span className="chip-icon">✉</span><span>Digital Diary Sync<small>Parents &amp; teachers connected via WhatsApp</small></span></div>
+    </div>
+  );
+}
+
+
+
+
 
 function HomePage() {
   const [faqOpen, setFaqOpen] = useState(0)
@@ -166,26 +94,42 @@ function HomePage() {
           <div className="hero section-shell">
             <div className="hero-copy">
               <div className="eyebrow">
-                <span className="rank-badge">AI-FIRST</span>
-                <span>SCHOOL ERP & LMS SUITE</span>
-                <span className="verified-mark">✓</span>
+                <span>AI-POWERED • MODERN • ALL-IN-ONE</span>
               </div>
-              <h1>
-                Next-gen school ERP,<br/>
-                <span className="highlight-word">AI exams & LMS<br/>in one platform.</span>
-              </h1>
+              <h2>
+                Smarter School<br/>
+                Management for a<br/>
+                <span className="highlight-word">Brighter Tomorrow</span>
+              </h2>
               <p className="hero-description">
-                Empower administrators, teachers, students, and parents with NovuLabs EduCore — featuring AI exam generation, facial attendance, Islamic studies & Hifz tracking, and next-gen LMS courses.
+                NovuLabs EduCore brings together AI-powered automation, real-time insights and a complete suite of tools — helping schools, colleges and universities manage admissions, academics, faculty, and operations effortlessly, all in one platform.
               </p>
+              <div className="hero-features">
+                {[
+                  ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a6 6 0 0 1 12 0H4Zm13-8h4v2h-4v-2Zm0 4h4v2h-4v-2Z', 'Admissions & Enrollment', 'Simplify the admissions process'],
+                  ['M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.200v4c0 1.700 2.700 3.300 6 3.300s6-1.600 6-3.300v-4L12 17l-6-4.800Z', 'Academic Management', 'Track progress, results & performance'],
+                  ['M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3.300 3-5.500 7-5.500s7 2.200 7 5.500H2Zm14.500-5.300c3 .2 5.500 1.800 5.500 5.300h-4.300c0-2-.5-3.700-1.200-5.300Z', 'Faculty & Staff', 'Manage your team with ease'],
+                  ['M12 6.500C10.500 5.300 8.500 4.700 5 4.700v13c3.500 0 5.500.6 7 1.800 1.500-1.200 3.500-1.800 7-1.800v-13c-3.500 0-5.500.6-7 1.800Z', 'Digital Library', 'Learning resources at your fingertips'],
+                  ['M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z', 'Reports & Analytics', 'Data-driven decisions'],
+                ].map(([path, title, text]) => (
+                  <div className="hero-feature" key={title}>
+                    <span className="hero-feature-icon">
+                      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d={path} /></svg>
+                    </span>
+                    <b>{title}</b>
+                    <small>{text}</small>
+                  </div>
+                ))}
+              </div>
               <div className="hero-actions">
                 <a className="button button-primary" href="/signup">Book Campus Demo <span>→</span></a>
-                <a className="watch-link" href="#products"><span className="play-icon">▶</span> Explore the 4 Portals</a>
+                <a className="watch-link" href="#products"><span className="play-icon">▶</span> Watch Platform Overview</a>
               </div>
               <div className="hero-proof">
                 <div className="proof-avatars"><i>A</i><i>T</i><i>S</i><i>P</i></div>
                 <span>
-                  <b>4 Role Portals • 14+ Integrated Modules</b>
-                  <small>For progressive K-12 schools, academies & colleges</small>
+                  <b>Trusted by 1,000+ Schools & Colleges</b>
+                  <small>From small schools to large universities — we're with you.</small>
                 </span>
               </div>
             </div>
@@ -197,62 +141,117 @@ function HomePage() {
           </div>
         </section>
 
+        {/* Assurance Strip */}
+        <section className="assurance-strip" aria-label="Why choose NovuLabs EduCore">
+          <div className="assurance-inner">
+            {[
+              [
+                <svg key="i" viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Zm1 15h-2v-4H7v-2h4V7h2v4h4v2h-4v4Z"/></svg>,
+                'Secure & Reliable', 'Your data, always protected',
+              ],
+              [
+                <svg key="i" viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.2v4c0 1.7 2.7 3.3 6 3.3s6-1.6 6-3.3v-4L12 17l-6-4.8Z"/></svg>,
+                'Built for Education', 'Trusted by 1,000+ institutions',
+              ],
+              [
+                <svg key="i" viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M10 4c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Zm8-3c.3 2 1 2.700 3 3-2 .3-2.700 1-3 3-.3-2-1-2.700-3-3 2-.3 2.700-1 3-3Zm0 14c.3 2 1 2.700 3 3-2 .3-2.700 1-3 3-.3-2-1-2.700-3-3 2-.3 2.700-1 3-3Z"/></svg>,
+                'AI-Powered Insights', 'Make smarter decisions',
+              ],
+              [
+                <svg key="i" viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1v-8H5v-0a7 7 0 0 1 14 0h-2v8h1v1a2 2 0 0 1-2 2h-3v2h3a4 4 0 0 0 4-4v-9a9 9 0 0 0-9-9Z"/></svg>,
+                'Dedicated Support', 'We’re here when you need us',
+              ],
+            ].map(([icon, title, text]) => (
+              <div className="assurance-item" key={title}>
+                <span className="assurance-icon">{icon}</span>
+                <span>
+                  <b>{title}</b>
+                  <small>{text}</small>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Trust Metrics Strip */}
         <section className="trust-strip">
           <div className="trust-inner">
             <p>Empowering progressive campuses with institutional-grade intelligence</p>
-            <div className="school-logos">
-              <span>14+ Integrated Modules</span>
-              <span>4 Dedicated Portals</span>
-              <span>99.8% Attendance Accuracy</span>
-              <span>45 hrs/mo Saved</span>
-              <span>99.95% Cloud SLA</span>
+            <div className="school-logos metric-list">
+              {[
+                ['14+', 'Integrated Modules'],
+                ['4', 'Dedicated Portals'],
+                ['99.8%', 'Attendance Accuracy'],
+                ['45', 'hrs/mo Saved'],
+                ['99.95%', 'Cloud SLA'],
+              ].map(([value, label]) => (
+                <span className="metric" key={label}>
+                  <strong>{value}</strong>
+                  <em>{label}</em>
+                </span>
+              ))}
             </div>
           </div>
         </section>
 
+<PageDivider label="Why EduCore" icon="✓" />
+
         {/* Why Choose EduCore */}
-        <section id="why" className="why-section section-shell">
-          <div className="section-heading">
-            <span className="section-kicker">WHY CHOOSE NOVULABS EDUCORE?</span>
-            <h2>A smarter foundation for <span>campus excellence.</span></h2>
-            <p>Unify academic planning, examinations, attendance, and parent communication into one seamless ecosystem.</p>
-          </div>
-          <div className="highlight-grid">
-            {highlights.map(([icon, title, desc], i) => (
-              <article className="highlight-card" key={title}>
-                <div className={`highlight-icon hi-${i}`}>{icon}</div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
-              </article>
-            ))}
-          </div>
-          <div className="standout-panel">
-            <div>
-              <span className="section-kicker">ENTERPRISE-GRADE RELIABILITY</span>
-              <p>Built for modern schools that value data privacy, student safety, and seamless everyday workflows.</p>
-              <a href="/signup">Schedule your 1-on-1 school walkthrough <span>→</span></a>
+        <section id="why" className="wc-section">
+          <div className="wc-inner">
+            <div className="wc-heading">
+              <span className="wc-kicker">WHY CHOOSE NOVULABS EDUCORE?</span>
+              <h2>A smarter foundation for <span>campus excellence.</span></h2>
+              <p>Unify academic planning, examinations, attendance, and parent communication into one seamless ecosystem.</p>
             </div>
-            <ul>
-              <li>Strict multi-tenant security and Role-Based Access Control (RBAC)</li>
-              <li>AES-256 data encryption at rest and TLS 1.3 in transit</li>
-              <li>AI assessments aligned with Bloom’s Taxonomy and national curricula</li>
-              <li>Daily automated off-site backups with guaranteed 99.95% uptime</li>
-            </ul>
-          </div>
-          <div className="metrics-bar">
-            <div><b>Admin Portal</b><small>Admissions, Timetables & Reports</small></div>
-            <i/>
-            <div><b>Teacher Portal</b><small>Face Attendance & AI Exams</small></div>
-            <i/>
-            <div><b>Student Portal</b><small>LMS Courses & STEAM Skills</small></div>
-            <i/>
-            <div className="metric-note">
-              <span>Parent Portal</span>
-              <small>Live Gate Attendance, Diary & WhatsApp Alerts</small>
+            <div className="wc-cards">
+              {[
+                ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3.3 3-5.5 7-5.5s7 2.2 7 5.5H2Z', 'wc-c0'],
+                ['M10 4c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Zm8-3c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z', 'wc-c1'],
+                ['M20 4C9 4 4 9 4 16c0 1.5.3 2.8.8 4C6 18 8 14 12 12c-3 3-4.5 6-5 9 1.5.7 3 1 5 1 6 0 9-6 8-18Z', 'wc-c2'],
+              ].map(([path, cls], i) => (
+                <article className={`wc-card ${cls}`} key={highlights[i][1]}>
+                  <span className="wc-card-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d={path} /></svg></span>
+                  <h3>{highlights[i][1]}</h3>
+                  <span className="wc-arrow">→</span>
+                  <p>{highlights[i][2]}</p>
+                </article>
+              ))}
+            </div>
+            <div className="wc-row">
+              <div className="wc-enterprise">
+                <span className="wc-ent-icon">▦</span>
+                <div>
+                  <small>ENTERPRISE-GRADE RELIABILITY</small>
+                  <p>Built for modern schools that value data privacy, student safety, and seamless everyday workflows.</p>
+                  <a href="/signup">▣ Schedule your 1-on-1 school walkthrough <span>→</span></a>
+                </div>
+              </div>
+              <ul className="wc-checks">
+                <li>Strict multi-tenant security and Role-Based Access Control (RBAC)</li>
+                <li>AES-256 data encryption at rest and TLS 1.3 in transit</li>
+                <li>AI assessments aligned with Bloom’s Taxonomy and national curricula</li>
+                <li>Daily automated off-site backups with guaranteed 99.95% uptime</li>
+              </ul>
+            </div>
+            <div className="wc-portals">
+              {[
+                ['M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z', 'Admin Portal', 'Admissions, Timetables & Reports', 'wc-p0'],
+                ['M3 4h18v11H3V4Zm2 2v7h14V6H5Zm4 11h6l1 3H8l1-3Z', 'Teacher Portal', 'Face Attendance & AI Exams', 'wc-p1'],
+                ['M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.2v4c0 1.7 2.7 3.3 6 3.3s6-1.6 6-3.3v-4L12 17l-6-4.8Z', 'Student Portal', 'LMS Courses & STEAM Skills', 'wc-p2'],
+                ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3.3 3-5.5 7-5.5s7 2.2 7 5.5H2Z', 'Parent Portal', 'Live Gate Attendance, Diary & WhatsApp Alerts', 'wc-p3'],
+              ].map(([path, title, text, cls]) => (
+                <div className={`wc-portal ${cls}`} key={title}>
+                  <span className="wc-portal-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d={path} /></svg></span>
+                  <span><b>{title}</b><small>{text}</small></span>
+                  <i>›</i>
+                </div>
+              ))}
             </div>
           </div>
         </section>
+
+<PageDivider label="Four Portals" icon="◎" />
 
         {/* 4 Dedicated Portals Section */}
         <section id="products" className="offer-section section-shell">
@@ -302,6 +301,8 @@ function HomePage() {
           </div>
         </section>
 
+<PageDivider label="Modules" icon="▦" />
+
         {/* 14+ Integrated Modules */}
         <section id="features" className="features-section section-shell">
           <div className="section-heading">
@@ -321,6 +322,8 @@ function HomePage() {
           </div>
           <a className="button button-outline" href="/features">Explore all 14+ modules in detail <span>→</span></a>
         </section>
+
+<PageDivider label="Testimonials" icon="“" />
 
         {/* Testimonials */}
         <section className="quote-section">
@@ -359,6 +362,8 @@ function HomePage() {
           </div>
         </section>
 
+<PageDivider label="FAQs" icon="?" />
+
         {/* FAQs */}
         <section className="faq-section section-shell">
           <div className="section-heading">
@@ -378,6 +383,8 @@ function HomePage() {
             ))}
           </div>
         </section>
+
+<PageDivider label="Get Started" icon="→" />
 
         {/* CTA Banner */}
         <section id="get-started" className="cta-section section-shell">

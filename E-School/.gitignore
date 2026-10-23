@@ -22,8 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-# Django API data (SQLite database, uploads, exports) and Python caches
-backend/data
-__pycache__/
-*.pyc
