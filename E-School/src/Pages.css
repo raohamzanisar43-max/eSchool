@@ -2237,6 +2237,34 @@
   border-color: #fff;
 }
 
+@media (min-width: 901px) {
+  #home .hero {
+    align-items: center;
+    grid-template-columns: 0.78fr 1.22fr;
+  }
+  #home .hero-visual {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+  }
+  #home .dashboard-wrap {
+    width: calc(100% - 50px);
+    max-width: none;
+    margin: 0 0 0 auto;
+    position: relative;
+    top: -30px;
+    perspective: none;
+  }
+  #home .dashboard-preview-image,
+  #home .dashboard-wrap:hover .dashboard-preview-image {
+    width: 100%;
+    height: 480px;
+    object-fit: fill;
+    transform: none;
+  }
+}
+
 .assurance-strip {
   background: linear-gradient(180deg, #d8ede4, #cfe7dc);
   border-bottom: 0;
