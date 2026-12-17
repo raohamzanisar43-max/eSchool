@@ -273,3 +273,20 @@
   .local-content { padding: 36px 18px; }
   .page-divider { padding: 18px 16px; }
 }
+
+/* Fix: portal card illustrations must not overlap text */
+.offer-card:not(.offer-portals) {
+  min-height: 330px;
+  padding-bottom: 150px;
+}
+.offer-card:not(.offer-portals) p { max-width: 100%; }
+.offer-card:not(.offer-portals) img {
+  width: 55%;
+  height: 120px;
+  right: 12px;
+  bottom: 10px;
+}
+.offer-card:not(.offer-portals) .offer-action { position: relative; z-index: 1; }
+@media (max-width: 700px) {
+  .offer-card:not(.offer-portals) { min-height: 0; padding-bottom: 140px; }
+}

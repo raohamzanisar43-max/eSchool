@@ -1,0 +1,80 @@
+/* ============================================================
+   Responsive layer – loaded last so it wins over page CSS.
+   Breakpoints: 1200 (small laptop) · 900 (tablet) · 600 (phone)
+   ============================================================ */
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, svg, video, iframe { max-width: 100%; }
+img { height: auto; }
+.offer-card img, .school-logos img { height: auto; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+
+/* ---------- Large screens: keep content readable ---------- */
+@media (min-width: 1600px) {
+  .section-shell { max-width: 1500px; margin-inline: auto; }
+}
+
+/* ---------- Small laptop / large tablet ---------- */
+@media (max-width: 1200px) {
+  .school-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  #home .metric { white-space: normal; min-width: 0; padding: 16px 12px; }
+  #home .metric strong { font-size: clamp(24px, 3vw, 34px); }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .offer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas: none !important;
+  }
+  .offer-grid > .offer-card { grid-area: auto !important; }
+  .offer-portals { grid-column: 1 / -1; min-height: 0; padding-bottom: 190px; }
+  .offer-portals img { width: 70%; height: 160px; right: 16px; bottom: 10px; object-position: right bottom; }
+  .offer-card:not(.offer-portals) { min-height: 330px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 600px) {
+  .section-shell { padding-inline: 16px; }
+
+  /* Hero */
+  .hero h1 { font-size: clamp(26px, 7.4vw, 38px) !important; letter-spacing: -1.2px !important; line-height: 1.12; }
+  .highlight-word { display: inline; white-space: normal; }
+  .hero .container, .hero-copy { min-width: 0; }
+  .hero-description, #home .hero-description { font-size: 15px; line-height: 1.6; }
+
+  /* Readable body copy (was 10–12px) */
+  #home .offer-card p, .offer-card p { font-size: 14px !important; line-height: 1.6; }
+  #home .feature-card p, .feature-card p { font-size: 13px !important; }
+  #home .feature-card h3 { font-size: 15px !important; }
+  .offer-tag { font-size: 10px; }
+  .offer-action { font-size: 14px; padding-block: 6px; }
+
+  /* Cards: single column, text first, picture below */
+  .offer-grid { grid-template-columns: 1fr !important; }
+  .offer-card:not(.offer-portals) { min-height: 0; padding-bottom: 150px; }
+  .offer-portals { min-height: 0; padding-bottom: 170px; }
+  .offer-portals h3 { font-size: 22px; }
+  .offer-portals img { width: 80%; height: 140px; right: 10px; bottom: 8px; object-position: right bottom; }
+  .offer-card h3 { max-width: 100%; }
+
+  .school-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+  /* Touch targets */
+  button, .btn, a.btn, [role="button"] { min-height: 44px; }
+
+  /* Floating WhatsApp button must not cover content */
+  [class*="whatsapp"], [class*="wa-float"] { right: 12px !important; bottom: 12px !important; transform: scale(.9); }
+}
+
+@media (max-width: 380px) {
+  .feature-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 26px !important; }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
