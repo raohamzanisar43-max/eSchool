@@ -200,9 +200,11 @@ function ContactForm({ type = 'contact' }) {
           })
         })
 
-        const data = await res.json()
+        const text = await res.text()
+        let data = {}
+        try { data = text ? JSON.parse(text) : {} } catch { /* non-JSON body */ }
         if (!res.ok || !data.user) {
-          throw new Error(data.detail || data.error || 'Invalid username or password.')
+          throw new Error(data.detail || data.error || (res.ok ? 'Invalid username or password.' : 'Server unavailable. Please make sure the backend is running.'))
         }
 
         try {
