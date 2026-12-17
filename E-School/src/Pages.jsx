@@ -838,7 +838,7 @@ function PricingPage() {
       <section className="local-page-heading">
         <span className="local-eyebrow">INSTITUTIONAL SAAS PLANS</span>
         <h1>Transparent subscription tiers for every campus size.</h1>
-        <p>Predictable monthly and annual pricing starting from PKR 4,999 with zero hidden fees, instant Safepay checkout, and free Excel data migration.</p>
+        <p>Predictable monthly and annual pricing starting from PKR 4,999 with zero hidden fees{CHECKOUT_ENABLED ? ', instant Safepay checkout,' : ','} and free Excel data migration.</p>
       </section>
 
       <div className="pricing-controls">
