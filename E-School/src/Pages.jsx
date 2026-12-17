@@ -3,6 +3,7 @@ import './Pages.css'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import SafepayCheckoutModal from './SafepayCheckoutModal.jsx'
+import { APP_URL, API_BASE, CHECKOUT_ENABLED } from './config.js'
 
 const productPages = {
   '/products/basic': {
@@ -187,7 +188,7 @@ function ContactForm({ type = 'contact' }) {
 
     if (isLogin) {
       try {
-        const res = await fetch('/api/auth/login/', {
+        const res = await fetch(`${API_BASE}/api/auth/login/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -200,23 +201,42 @@ function ContactForm({ type = 'contact' }) {
           })
         })
 
+<<<<<<< HEAD
         const text = await res.text()
         let data = {}
         try { data = text ? JSON.parse(text) : {} } catch { /* non-JSON body */ }
         if (!res.ok || !data.user) {
           throw new Error(data.detail || data.error || (res.ok ? 'Invalid username or password.' : 'Server unavailable. Please make sure the backend is running.'))
+=======
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          throw new Error(data.detail || data.error || 'Invalid username or password.')
+>>>>>>> 1f29639036bcf2f8c028a4c2c143d3c949fbe0b3
+        }
+
+        // The login endpoint only sets the session cookie; load the profile separately.
+        let user = data.user
+        if (!user) {
+          const meRes = await fetch(`${API_BASE}/api/users/me/`, {
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' }
+          })
+          if (!meRes.ok) {
+            throw new Error('Signed in, but your profile could not be loaded. Please open the workspace directly.')
+          }
+          user = await meRes.json()
         }
 
         try {
-          localStorage.setItem('educore_user', JSON.stringify(data.user))
+          localStorage.setItem('educore_user', JSON.stringify(user))
         } catch {
           // ignore localStorage issues in private windows
         }
-        setSuccessData(data.user)
+        setSuccessData(user)
 
-        // Automatically open the authenticated EduCore workspace on port 4000
+        // Automatically open the authenticated EduCore workspace
         setTimeout(() => {
-          window.location.href = 'http://localhost:4000/'
+          window.location.href = APP_URL
         }, 1800)
       } catch (err) {
         console.error('Login error:', err)
@@ -238,7 +258,7 @@ function ContactForm({ type = 'contact' }) {
             : `Contact Inquiry: ${requirements}`
         }
 
-        const res = await fetch('/api/assessments/registrations/', {
+        const res = await fetch(`${API_BASE}/api/assessments/registrations/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -272,12 +292,12 @@ function ContactForm({ type = 'contact' }) {
               <strong>Welcome, {successData.full_name || successData.username}!</strong>
             </div>
             <p style={{ margin: '0 0 10px', fontSize: '13px' }}>
-              Role: <strong>{successData.role}</strong> • Institution: <strong>{successData.school_name || 'NovuLabs Flagship Academy'}</strong>
+              Role: <strong>{successData.role}</strong> • Institution: <strong>{successData.school_name || 'Your campus'}</strong>
             </p>
             <p style={{ margin: '0 0 14px', fontSize: '12px', color: '#15803D' }}>
               Your credentials are authenticated. Launching your EduCore Workspace...
             </p>
-            <a href="http://localhost:4000/" className="workspace-launch-btn">
+            <a href={APP_URL} className="workspace-launch-btn">
               🚀 Enter EduCore Workspace Now →
             </a>
           </div>
@@ -305,7 +325,7 @@ function ContactForm({ type = 'contact' }) {
 
   return (
     <form className="local-form" onSubmit={handleSubmit}>
-      {isLogin && (
+      {isLogin && import.meta.env.DEV && (
         <div className="login-demo-container">
           <div className="login-demo-title">
             <span>⚡ Quick Demo Credentials (1-Click Fill)</span>
@@ -700,7 +720,8 @@ function PricingPage() {
   const [dynamicPlans, setDynamicPlans] = useState([])
 
   useEffect(() => {
-    fetch('/api/accounts/plans/')
+    if (!CHECKOUT_ENABLED) return
+    fetch(`${API_BASE}/api/accounts/plans/`)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -838,7 +859,7 @@ function PricingPage() {
       <section className="local-page-heading">
         <span className="local-eyebrow">INSTITUTIONAL SAAS PLANS</span>
         <h1>Transparent subscription tiers for every campus size.</h1>
-        <p>Predictable monthly and annual pricing starting from PKR 4,999 with zero hidden fees, instant Safepay checkout, and free Excel data migration.</p>
+        <p>Predictable monthly and annual pricing starting from PKR 4,999 with zero hidden fees{CHECKOUT_ENABLED ? ', instant Safepay checkout,' : ','} and free Excel data migration.</p>
       </section>
 
       <div className="pricing-controls">
@@ -922,14 +943,16 @@ function PricingPage() {
                 </a>
               ) : (
                 <div className="pricing-card-actions">
+                  {CHECKOUT_ENABLED && (
                   <button
-                    type="button"
+                      type="button"
                     className="local-button safepay-cta-btn"
                     onClick={() => setSelectedPlanForSafepay(plan)}
                     style={plan.highlighted ? { background: '#0B63B6', color: '#fff' } : undefined}
                   >
                     🔒 Subscribe via Safepay
                   </button>
+                  )}
                   <a className="pricing-pilot-link" href={plan.ctaHref}>
                     {plan.ctaText}
                   </a>
@@ -941,6 +964,7 @@ function PricingPage() {
       </section>
 
       {/* Safepay Trust & Payment Channels Banner */}
+      {CHECKOUT_ENABLED && (
       <section className="safepay-trust-section section-shell">
         <div className="safepay-trust-banner">
           <div className="safepay-trust-header">
@@ -961,9 +985,10 @@ function PricingPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Interactive Safepay Checkout Modal */}
-      {selectedPlanForSafepay && (
+      {CHECKOUT_ENABLED && selectedPlanForSafepay && (
         <SafepayCheckoutModal
           plan={selectedPlanForSafepay}
           billing={billing}
@@ -1007,7 +1032,7 @@ function CheckoutSuccessPage() {
       return
     }
 
-    fetch('http://127.0.0.1:4000/api/accounts/safepay/verify-order/', {
+    fetch(`${API_BASE}/api/accounts/safepay/verify-order/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ order_id: orderId, tracker: tracker })
@@ -1022,23 +1047,7 @@ function CheckoutSuccessPage() {
       })
       .catch(err => {
         console.error('Invoice verification error:', err)
-        // Fallback invoice presentation for offline / visual review
-        setInvoice({
-          order_id: orderId || 'EDU-2026-DEMO',
-          tracker: tracker || 'track_demo',
-          plan_name: 'Starter Campus',
-          billing_cycle: 'MONTHLY',
-          amount: 4999.0,
-          currency: 'PKR',
-          school_name: 'Institutional Campus',
-          admin_name: 'Campus Administrator',
-          admin_email: 'admin@school.edu.pk',
-          admin_phone: '0300 1234567',
-          campus_city: 'Islamabad',
-          invoice_number: `INV-${orderId || 'EDU-2026-DEMO'}`,
-          payment_channel: 'Safepay Gateway (Visa, Mastercard, PayPak, EasyPaisa)',
-          paid_at: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
-        })
+        setError('We could not verify this transaction. If you were charged, please contact support with your order reference.')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -1148,7 +1157,7 @@ function CheckoutSuccessPage() {
                     🚀 Sign In to School Admin Portal →
                   </a>
                   <a
-                    href="http://localhost:4000/"
+                    href={APP_URL}
                     className="local-button"
                     style={{ background: '#0B63B6', border: 'none', padding: '10px 18px', color: 'white', fontWeight: 700, textDecoration: 'none', borderRadius: '6px', fontSize: '13px' }}
                   >
@@ -1235,7 +1244,7 @@ function CheckoutSuccessPage() {
               <a className="local-button portal-btn" href="/login">
                 🚀 Log In to School Admin Workspace →
               </a>
-              <a className="text-link" href="http://localhost:4000/">
+              <a className="text-link" href={APP_URL}>
                 Launch EduCore Portal Direct (Port 4000) ↗
               </a>
               <a className="text-link" href="/">
@@ -1646,8 +1655,8 @@ export default function LocalPage({ path }) {
   if (path === '/help' || path === '/tutorials') return <HelpPage path={path}/>
   if (path === '/about') return <AboutPage/>
   if (path === '/pricing') return <PricingPage/>
-  if (path === '/checkout/success' || path.startsWith('/checkout/success')) return <CheckoutSuccessPage/>
-  if (path === '/checkout/cancel' || path.startsWith('/checkout/cancel')) return <CheckoutCancelPage/>
+  if (CHECKOUT_ENABLED && (path === '/checkout/success' || path.startsWith('/checkout/success'))) return <CheckoutSuccessPage/>
+  if (CHECKOUT_ENABLED && (path === '/checkout/cancel' || path.startsWith('/checkout/cancel'))) return <CheckoutCancelPage/>
   if (path === '/contact' || path === '/signup' || path === '/login') return <FormPage path={path}/>
   if (path === '/ownership' || path === '/ownership-statement') return <OwnershipPage path={path} />
   if (path === '/refund-policy' || path === '/cancellation-refund' || path === '/cancellation-and-refund') return <RefundPolicyPage path={path} />

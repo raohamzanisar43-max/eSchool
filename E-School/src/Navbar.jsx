@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { API_BASE, APP_URL } from './config.js'
 
 export function Brand({ footer = false }) {
   return (
@@ -22,7 +23,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout/', { method: 'POST', credentials: 'include' })
+      await fetch(`${API_BASE}/api/auth/logout/`, { method: 'POST', credentials: 'include' })
     } catch (e) {
       console.warn('Logout warning:', e)
     }
@@ -78,7 +79,7 @@ export default function Navbar() {
           </div>
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <a className="login-link" href="http://localhost:4000/" title={`Logged in as ${user.username} (${user.role})`}>
+              <a className="login-link" href={APP_URL} title={`Logged in as ${user.username} (${user.role})`}>
                 👤 {user.full_name || user.username} <span style={{ fontSize: '11px', background: '#E0F2FE', color: '#0369A1', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>{user.role}</span>
               </a>
               <button

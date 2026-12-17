@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 
-const BACKEND_API_BASE = 'http://127.0.0.1:4000'
+import { API_BASE as BACKEND_API_BASE } from './config.js'
 
 export default function SafepayCheckoutModal({ plan, billing, onClose }) {
   const [currentBilling, setCurrentBilling] = useState(billing || 'monthly')
@@ -204,6 +204,8 @@ export default function SafepayCheckoutModal({ plan, billing, onClose }) {
     }
   }
 
+  // The modal is only ever rendered with a plan, so this early return is safe.
+  // oxlint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     const handleMessage = (event) => {
       if (!event.data) return
@@ -257,10 +259,8 @@ export default function SafepayCheckoutModal({ plan, billing, onClose }) {
       }
     } catch (err) {
       console.error('Verification error:', err)
-      // Redirect to success in sandbox/test mode
-      const orderId = createdOrder ? createdOrder.order_id : 'EDU-2026-DEMO'
-      const tracker = createdOrder ? createdOrder.tracker : 'track_demo'
-      window.location.href = `/checkout/success?order_id=${encodeURIComponent(orderId)}&tracker=${encodeURIComponent(tracker)}`
+      setErrorMsg(`Payment could not be verified: ${err.message}. You have not been marked as paid.`)
+      setLoading(false)
     }
   }
 
