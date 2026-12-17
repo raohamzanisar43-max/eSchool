@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /media/
+Disallow: /ws/
+
+Sitemap: https://educore.novulabs.net/sitemap.xml
