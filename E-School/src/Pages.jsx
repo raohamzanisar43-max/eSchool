@@ -201,17 +201,30 @@ function ContactForm({ type = 'contact' }) {
           })
         })
 
-        const data = await res.json()
-        if (!res.ok || !data.user) {
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
           throw new Error(data.detail || data.error || 'Invalid username or password.')
         }
 
+        // The login endpoint only sets the session cookie; load the profile separately.
+        let user = data.user
+        if (!user) {
+          const meRes = await fetch(`${API_BASE}/api/users/me/`, {
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' }
+          })
+          if (!meRes.ok) {
+            throw new Error('Signed in, but your profile could not be loaded. Please open the workspace directly.')
+          }
+          user = await meRes.json()
+        }
+
         try {
-          localStorage.setItem('educore_user', JSON.stringify(data.user))
+          localStorage.setItem('educore_user', JSON.stringify(user))
         } catch {
           // ignore localStorage issues in private windows
         }
-        setSuccessData(data.user)
+        setSuccessData(user)
 
         // Automatically open the authenticated EduCore workspace
         setTimeout(() => {
@@ -271,7 +284,7 @@ function ContactForm({ type = 'contact' }) {
               <strong>Welcome, {successData.full_name || successData.username}!</strong>
             </div>
             <p style={{ margin: '0 0 10px', fontSize: '13px' }}>
-              Role: <strong>{successData.role}</strong> • Institution: <strong>{successData.school_name || 'NovuLabs Flagship Academy'}</strong>
+              Role: <strong>{successData.role}</strong> • Institution: <strong>{successData.school_name || 'Your campus'}</strong>
             </p>
             <p style={{ margin: '0 0 14px', fontSize: '12px', color: '#15803D' }}>
               Your credentials are authenticated. Launching your EduCore Workspace...
