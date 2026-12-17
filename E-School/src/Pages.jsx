@@ -304,7 +304,7 @@ function ContactForm({ type = 'contact' }) {
 
   return (
     <form className="local-form" onSubmit={handleSubmit}>
-      {isLogin && (
+      {isLogin && import.meta.env.DEV && (
         <div className="login-demo-container">
           <div className="login-demo-title">
             <span>⚡ Quick Demo Credentials (1-Click Fill)</span>
