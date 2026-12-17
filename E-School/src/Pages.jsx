@@ -3,6 +3,7 @@ import './Pages.css'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import SafepayCheckoutModal from './SafepayCheckoutModal.jsx'
+import { APP_URL, API_BASE, CHECKOUT_ENABLED } from './config.js'
 
 const productPages = {
   '/products/basic': {
@@ -187,7 +188,7 @@ function ContactForm({ type = 'contact' }) {
 
     if (isLogin) {
       try {
-        const res = await fetch('/api/auth/login/', {
+        const res = await fetch(`${API_BASE}/api/auth/login/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -212,9 +213,9 @@ function ContactForm({ type = 'contact' }) {
         }
         setSuccessData(data.user)
 
-        // Automatically open the authenticated EduCore workspace on port 4000
+        // Automatically open the authenticated EduCore workspace
         setTimeout(() => {
-          window.location.href = 'http://localhost:4000/'
+          window.location.href = APP_URL
         }, 1800)
       } catch (err) {
         console.error('Login error:', err)
@@ -236,7 +237,7 @@ function ContactForm({ type = 'contact' }) {
             : `Contact Inquiry: ${requirements}`
         }
 
-        const res = await fetch('/api/assessments/registrations/', {
+        const res = await fetch(`${API_BASE}/api/assessments/registrations/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -275,7 +276,7 @@ function ContactForm({ type = 'contact' }) {
             <p style={{ margin: '0 0 14px', fontSize: '12px', color: '#15803D' }}>
               Your credentials are authenticated. Launching your EduCore Workspace...
             </p>
-            <a href="http://localhost:4000/" className="workspace-launch-btn">
+            <a href={APP_URL} className="workspace-launch-btn">
               🚀 Enter EduCore Workspace Now →
             </a>
           </div>
@@ -698,7 +699,8 @@ function PricingPage() {
   const [dynamicPlans, setDynamicPlans] = useState([])
 
   useEffect(() => {
-    fetch('/api/accounts/plans/')
+    if (!CHECKOUT_ENABLED) return
+    fetch(`${API_BASE}/api/accounts/plans/`)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
@@ -920,14 +922,16 @@ function PricingPage() {
                 </a>
               ) : (
                 <div className="pricing-card-actions">
+                  {CHECKOUT_ENABLED && (
                   <button
-                    type="button"
+                      type="button"
                     className="local-button safepay-cta-btn"
                     onClick={() => setSelectedPlanForSafepay(plan)}
                     style={plan.highlighted ? { background: '#0B63B6', color: '#fff' } : undefined}
                   >
                     🔒 Subscribe via Safepay
                   </button>
+                  )}
                   <a className="pricing-pilot-link" href={plan.ctaHref}>
                     {plan.ctaText}
                   </a>
@@ -939,6 +943,7 @@ function PricingPage() {
       </section>
 
       {/* Safepay Trust & Payment Channels Banner */}
+      {CHECKOUT_ENABLED && (
       <section className="safepay-trust-section section-shell">
         <div className="safepay-trust-banner">
           <div className="safepay-trust-header">
@@ -959,9 +964,10 @@ function PricingPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Interactive Safepay Checkout Modal */}
-      {selectedPlanForSafepay && (
+      {CHECKOUT_ENABLED && selectedPlanForSafepay && (
         <SafepayCheckoutModal
           plan={selectedPlanForSafepay}
           billing={billing}
@@ -1005,7 +1011,7 @@ function CheckoutSuccessPage() {
       return
     }
 
-    fetch('http://127.0.0.1:4000/api/accounts/safepay/verify-order/', {
+    fetch(`${API_BASE}/api/accounts/safepay/verify-order/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ order_id: orderId, tracker: tracker })
@@ -1020,23 +1026,7 @@ function CheckoutSuccessPage() {
       })
       .catch(err => {
         console.error('Invoice verification error:', err)
-        // Fallback invoice presentation for offline / visual review
-        setInvoice({
-          order_id: orderId || 'EDU-2026-DEMO',
-          tracker: tracker || 'track_demo',
-          plan_name: 'Starter Campus',
-          billing_cycle: 'MONTHLY',
-          amount: 4999.0,
-          currency: 'PKR',
-          school_name: 'Institutional Campus',
-          admin_name: 'Campus Administrator',
-          admin_email: 'admin@school.edu.pk',
-          admin_phone: '0300 1234567',
-          campus_city: 'Islamabad',
-          invoice_number: `INV-${orderId || 'EDU-2026-DEMO'}`,
-          payment_channel: 'Safepay Gateway (Visa, Mastercard, PayPak, EasyPaisa)',
-          paid_at: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
-        })
+        setError('We could not verify this transaction. If you were charged, please contact support with your order reference.')
       })
       .finally(() => setLoading(false))
   }, [])
@@ -1146,7 +1136,7 @@ function CheckoutSuccessPage() {
                     🚀 Sign In to School Admin Portal →
                   </a>
                   <a
-                    href="http://localhost:4000/"
+                    href={APP_URL}
                     className="local-button"
                     style={{ background: '#0B63B6', border: 'none', padding: '10px 18px', color: 'white', fontWeight: 700, textDecoration: 'none', borderRadius: '6px', fontSize: '13px' }}
                   >
@@ -1233,7 +1223,7 @@ function CheckoutSuccessPage() {
               <a className="local-button portal-btn" href="/login">
                 🚀 Log In to School Admin Workspace →
               </a>
-              <a className="text-link" href="http://localhost:4000/">
+              <a className="text-link" href={APP_URL}>
                 Launch EduCore Portal Direct (Port 4000) ↗
               </a>
               <a className="text-link" href="/">
@@ -1644,8 +1634,8 @@ export default function LocalPage({ path }) {
   if (path === '/help' || path === '/tutorials') return <HelpPage path={path}/>
   if (path === '/about') return <AboutPage/>
   if (path === '/pricing') return <PricingPage/>
-  if (path === '/checkout/success' || path.startsWith('/checkout/success')) return <CheckoutSuccessPage/>
-  if (path === '/checkout/cancel' || path.startsWith('/checkout/cancel')) return <CheckoutCancelPage/>
+  if (CHECKOUT_ENABLED && (path === '/checkout/success' || path.startsWith('/checkout/success'))) return <CheckoutSuccessPage/>
+  if (CHECKOUT_ENABLED && (path === '/checkout/cancel' || path.startsWith('/checkout/cancel'))) return <CheckoutCancelPage/>
   if (path === '/contact' || path === '/signup' || path === '/login') return <FormPage path={path}/>
   if (path === '/ownership' || path === '/ownership-statement') return <OwnershipPage path={path} />
   if (path === '/refund-policy' || path === '/cancellation-refund' || path === '/cancellation-and-refund') return <RefundPolicyPage path={path} />

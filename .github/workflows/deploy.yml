@@ -1,0 +1,92 @@
+name: Deploy
+
+# Every push to main: lint + build, then publish the built site to the VPS
+# (https://educore.novulabs.net). Can also be run by hand from the Actions tab.
+#
+# Required repository secrets:
+#   VPS_HOST         server address
+#   VPS_USER         ssh user
+#   VPS_SSH_KEY      private key whose public half is restricted on the server to
+#                    /opt/eschool/receive-release.sh (it can do nothing else)
+#   VPS_KNOWN_HOSTS  the server's host key line, so the connection is verified
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits instead of cancelling a running deploy.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: E-School
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: E-School/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Package release
+        run: tar -czf ../release.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+
+      - name: Publish to server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for v in VPS_HOST VPS_USER VPS_SSH_KEY VPS_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::Secret $v is not set"; exit 1; }
+          done
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server runs a fixed script that unpacks stdin as a new release.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" deploy < release.tar.gz
+          rm -f ~/.ssh/deploy_key
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          tar -xzOf release.tar.gz ./index.html > built.html
+          asset=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' built.html | head -1)
+          echo "expecting $asset"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://educore.novulabs.net/ | grep -q "$asset"; then
+              echo "Live site is serving the new build"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Live site is not serving $asset after deploy"; exit 1

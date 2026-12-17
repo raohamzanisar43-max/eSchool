@@ -1,0 +1,33 @@
+name: CI
+
+# Lint and build every pull request and every branch except main
+# (main is built and deployed by deploy.yml).
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: E-School
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: E-School/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
