@@ -93,7 +93,7 @@ export default function Navbar() {
           ) : (
             <>
               <a className="login-link" href="/login">Portal Login</a>
-              <a className="button button-nav" href="/signup">Book a Demo <span>→</span></a>
+              <a className="button button-nav" href="/signup">Start Free Trial <span>→</span></a>
             </>
           )}
         </nav>

@@ -122,7 +122,7 @@ function HomePage() {
                 ))}
               </div>
               <div className="hero-actions">
-                <a className="button button-primary" href="/signup">Book Campus Demo <span>→</span></a>
+                <a className="button button-primary" href="/signup">Start Free 14-Day Trial <span>→</span></a>
                 <a className="watch-link" href="#products"><span className="play-icon">▶</span> Watch Platform Overview</a>
               </div>
               <div className="hero-proof">
@@ -224,7 +224,7 @@ function HomePage() {
                 <div>
                   <small>ENTERPRISE-GRADE RELIABILITY</small>
                   <p>Built for modern schools that value data privacy, student safety, and seamless everyday workflows.</p>
-                  <a href="/signup">▣ Schedule your 1-on-1 school walkthrough <span>→</span></a>
+                  <a href="/demo">▣ Schedule your 1-on-1 school walkthrough <span>→</span></a>
                 </div>
               </div>
               <ul className="wc-checks">
@@ -394,7 +394,7 @@ function HomePage() {
             <span className="section-kicker">MODERNIZE YOUR SCHOOL TODAY</span>
             <h2>Ready to transform your<br/>campus with <span>NovuLabs EduCore?</span></h2>
             <p>Empower your administration, inspire teachers, engage students, and give parents total peace of mind.</p>
-            <a className="button button-light" href="/signup">Schedule a Live Campus Demo <span>→</span></a>
+            <a className="button button-light" href="/demo">Schedule a Live Campus Demo <span>→</span></a>
             <small>Fast 48-Hour Onboarding • Free Excel Data Migration • 24/7 Support</small>
           </div>
         </section>

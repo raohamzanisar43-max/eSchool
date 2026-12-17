@@ -520,8 +520,163 @@ function ProductPage({ data }) {
   )
 }
 
+const TRIAL_DAYS = 14
+
+// First message of a DRF error body: {field: ['msg']} or {detail: 'msg'}.
+function firstApiError(data) {
+  if (!data || typeof data !== 'object') return null
+  if (data.detail) return String(data.detail)
+  const key = Object.keys(data)[0]
+  if (!key) return null
+  const v = Array.isArray(data[key]) ? data[key][0] : data[key]
+  return key === 'non_field_errors' ? String(v) : `${key.replace(/_/g, ' ')}: ${v}`
+}
+
+function TrialSignupPage() {
+  const [form, setForm] = useState({ schoolName: '', fullName: '', username: '', email: '', phone: '', password: '' })
+  const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+  const [done, setDone] = useState(null)
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    setErrorMsg('')
+    try {
+      const [first, ...rest] = form.fullName.trim().split(/\s+/)
+      const username = form.username.trim()
+      const password = form.password
+
+      const res = await fetch(`${API_BASE}/api/signup/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          school_name: form.schoolName.trim(),
+          first_name: first || '',
+          last_name: rest.join(' '),
+          username,
+          email: form.email.trim(),
+          phone_number: form.phone.trim(),
+          password
+        })
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.status === 429) throw new Error('Too many sign-ups from this network. Please try again in a while.')
+      if (!res.ok) throw new Error(firstApiError(data) || 'Could not create your account. Please try again.')
+
+      // Sign in straight away (the session cookie is set by the app's domain), then open the workspace.
+      const login = await fetch(`${API_BASE}/api/auth/login/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, password })
+      })
+      if (!login.ok) {
+        setDone({ days: data.days || TRIAL_DAYS, username, signedIn: false })
+        return
+      }
+      try {
+        const me = await fetch(`${API_BASE}/api/users/me/`, { credentials: 'include', headers: { 'Accept': 'application/json' } })
+        if (me.ok) localStorage.setItem('educore_user', JSON.stringify(await me.json()))
+      } catch {
+        // profile cache is optional
+      }
+      setDone({ days: data.days || TRIAL_DAYS, username, signedIn: true })
+      setTimeout(() => { window.location.href = APP_URL }, 2500)
+    } catch (err) {
+      setErrorMsg(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Layout>
+      <section className="form-page">
+        <div>
+          <span className="local-eyebrow">FREE TRIAL</span>
+          <h1>Start your free {TRIAL_DAYS}-day trial</h1>
+          <p>Create your school's EduCore workspace in a minute. No card needed. Everyone is welcome.</p>
+          <p className="form-note">
+            Your free access lasts {TRIAL_DAYS} days from sign-up. After that the workspace is locked until you upgrade;
+            nothing you entered is deleted.
+          </p>
+          <p className="form-note">Already have an account? <a href="/login">Sign in</a></p>
+        </div>
+
+        {done ? (
+          <div className="local-form">
+            <div className="form-alert-success" role="alert">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '20px' }}>✓</span>
+                <strong>Your {done.days}-day free trial has started!</strong>
+              </div>
+              <p style={{ margin: '0 0 14px', fontSize: '13px' }}>
+                {done.signedIn
+                  ? 'You are signed in. Opening your EduCore workspace...'
+                  : <>Your account <strong>{done.username}</strong> is ready. Please sign in to continue.</>}
+              </p>
+              <a href={done.signedIn ? APP_URL : '/login'} className="workspace-launch-btn">
+                {done.signedIn ? '🚀 Enter EduCore Workspace Now →' : 'Go to sign in →'}
+              </a>
+            </div>
+          </div>
+        ) : (
+          <form className="local-form" onSubmit={handleSubmit}>
+            {errorMsg && (
+              <div className="form-alert-error" role="alert">
+                <span>⚠️</span>
+                <span>{errorMsg}</span>
+              </div>
+            )}
+            <label>
+              School Name *
+              <input required type="text" maxLength={200} placeholder="e.g. Crescent International School"
+                value={form.schoolName} onChange={set('schoolName')} />
+            </label>
+            <label>
+              Your Name *
+              <input required type="text" maxLength={200} placeholder="e.g. Sara Ahmed"
+                value={form.fullName} onChange={set('fullName')} />
+            </label>
+            <label>
+              Choose a Username *
+              <input required type="text" maxLength={150} autoComplete="username" placeholder="e.g. sara.admin"
+                pattern="[\w.@+\-]+" title="Letters, numbers and @ . + - _ only"
+                value={form.username} onChange={set('username')} />
+            </label>
+            <label>
+              Work Email Address *
+              <input required type="email" autoComplete="email" placeholder="principal@school.edu.pk"
+                value={form.email} onChange={set('email')} />
+            </label>
+            <label>
+              Phone / WhatsApp *
+              <input required type="tel" maxLength={20} autoComplete="tel" placeholder="0300 1234567"
+                value={form.phone} onChange={set('phone')} />
+            </label>
+            <label>
+              Password *
+              <input required type="password" minLength={8} maxLength={128} autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={form.password} onChange={set('password')} />
+            </label>
+            <button className="local-button" type="submit" disabled={loading}>
+              {loading ? 'Creating your workspace...' : `Start ${TRIAL_DAYS}-Day Free Trial`} <span>→</span>
+            </button>
+            <p className="form-note" style={{ marginTop: '10px', fontSize: '12px' }}>
+              By signing up you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+            </p>
+          </form>
+        )}
+      </section>
+    </Layout>
+  )
+}
+
 function FormPage({ path }) {
-  const isSignup = path === '/signup'
+  const isSignup = path === '/demo'
   const isLogin = path === '/login'
   const title = isSignup ? 'Schedule a 1-on-1 Campus Demo' : isLogin ? 'Sign In to EduCore Portal' : 'Contact NovuLabs EduCore Team'
   const subtitle = isSignup
@@ -779,7 +934,7 @@ function PricingPage() {
         'Standard PDF Report Cards',
         'Standard Email & WhatsApp Support'
       ],
-      ctaText: 'Start 14-Day Free Pilot →',
+      ctaText: 'Start 14-Day Free Trial →',
       ctaHref: '/signup',
       highlighted: false,
     },
@@ -801,7 +956,7 @@ function PricingPage() {
         'Smart Digital Library with Barcodes',
         'Priority 24/7 Phone & WhatsApp Support'
       ],
-      ctaText: 'Deploy Growth Plan →',
+      ctaText: 'Start Free Trial →',
       ctaHref: '/signup',
       highlighted: true,
     },
@@ -823,7 +978,7 @@ function PricingPage() {
         'Dedicated Account Success Manager'
       ],
       ctaText: 'Schedule Consultation →',
-      ctaHref: '/signup',
+      ctaHref: '/demo',
       highlighted: false,
     },
     {
@@ -1649,7 +1804,8 @@ export default function LocalPage({ path }) {
   if (path === '/pricing') return <PricingPage/>
   if (CHECKOUT_ENABLED && (path === '/checkout/success' || path.startsWith('/checkout/success'))) return <CheckoutSuccessPage/>
   if (CHECKOUT_ENABLED && (path === '/checkout/cancel' || path.startsWith('/checkout/cancel'))) return <CheckoutCancelPage/>
-  if (path === '/contact' || path === '/signup' || path === '/login') return <FormPage path={path}/>
+  if (path === '/signup') return <TrialSignupPage/>
+  if (path === '/contact' || path === '/demo' || path === '/login') return <FormPage path={path}/>
   if (path === '/ownership' || path === '/ownership-statement') return <OwnershipPage path={path} />
   if (path === '/refund-policy' || path === '/cancellation-refund' || path === '/cancellation-and-refund') return <RefundPolicyPage path={path} />
   if (path === '/privacy' || path === '/privacy-policy') return <PrivacyPolicyPage path={path} />
