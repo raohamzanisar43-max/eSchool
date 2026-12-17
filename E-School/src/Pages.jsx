@@ -201,9 +201,17 @@ function ContactForm({ type = 'contact' }) {
           })
         })
 
+<<<<<<< HEAD
+        const text = await res.text()
+        let data = {}
+        try { data = text ? JSON.parse(text) : {} } catch { /* non-JSON body */ }
+        if (!res.ok || !data.user) {
+          throw new Error(data.detail || data.error || (res.ok ? 'Invalid username or password.' : 'Server unavailable. Please make sure the backend is running.'))
+=======
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
           throw new Error(data.detail || data.error || 'Invalid username or password.')
+>>>>>>> 1f29639036bcf2f8c028a4c2c143d3c949fbe0b3
         }
 
         // The login endpoint only sets the session cookie; load the profile separately.
